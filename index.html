@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오늘투두">
+<title>오늘투두</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Pretendard',-apple-system,sans-serif;}
+:root{
+  --purple:#6B4EFF;--purple-light:#EDE9FF;--purple-mid:#C4B8FF;--purple-dark:#4B32D4;
+  --white:#fff;--gray-50:#F5F5F5;--gray-100:#F0F0F0;--gray-200:#E0E0E0;
+  --gray-400:#AAAAAA;--gray-600:#888;--gray-900:#1A1A1A;--minus:#E0532A;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;--r-pill:100px;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--gray-50);}
+.app{display:flex;flex-direction:column;width:100vw;height:100vh;overflow:hidden;}
+
+/* NAV */
+.topnav{height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--white);border-bottom:1px solid var(--gray-100);}
+.nav-logo{font-size:17px;font-weight:800;color:var(--purple);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-name-chip{background:var(--purple-light);color:var(--purple);font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r-pill);}
+
+/* BODY */
+.body{display:flex;flex:1;min-height:0;overflow:hidden;}
+.col-main{flex:1;display:flex;flex-direction:column;background:var(--white);border-right:1px solid var(--gray-100);overflow:hidden;}
+.tabbar{height:44px;flex-shrink:0;display:flex;border-bottom:1px solid var(--gray-100);padding:0 20px;background:var(--white);}
+.tab-btn{font-size:14px;font-weight:600;color:var(--gray-400);padding:0 16px;cursor:pointer;border-bottom:2.5px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:'Pretendard',sans-serif;height:100%;transition:color .15s,border-color .15s;}
+.tab-btn.active{color:var(--purple);border-bottom-color:var(--purple);}
+.tab-area{flex:1;min-height:0;position:relative;overflow:hidden;}
+.tab-content{display:none;position:absolute;inset:0;flex-direction:column;padding:16px 20px;gap:12px;overflow:hidden;}
+.tab-content.active{display:flex;}
+
+/* GOAL BAR */
+.goal-bar{height:54px;flex-shrink:0;padding:8px 20px;background:var(--white);border-top:1px solid var(--gray-100);}
+.goal-mini{background:var(--purple-light);border-radius:var(--r-md);height:38px;padding:0 14px;display:flex;align-items:center;gap:12px;}
+.goal-mini-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+.goal-mini-emoji{font-size:18px;flex-shrink:0;}
+.goal-mini-texts{flex:1;min-width:0;display:flex;align-items:center;gap:10px;}
+.goal-mini-name{font-size:13px;font-weight:700;color:var(--purple);white-space:nowrap;}
+.goal-mini-track-wrap{flex:1;}
+.goal-mini-track{background:var(--purple-mid);border-radius:var(--r-pill);height:5px;opacity:.4;}
+.goal-mini-fill{background:var(--purple);height:5px;border-radius:var(--r-pill);transition:width .4s;}
+.goal-mini-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.goal-mini-pct{font-size:14px;font-weight:800;color:var(--purple);}
+.goal-mini-sub{font-size:11px;color:var(--purple);opacity:.6;}
+.goal-edit-btn{background:var(--purple);color:#fff;border:none;border-radius:var(--r-pill);padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Pretendard',sans-serif;}
+
+/* RIGHT PANEL */
+.col-right{width:240px;flex-shrink:0;background:var(--white);display:flex;flex-direction:column;padding:16px 14px;gap:12px;border-left:1px solid var(--gray-100);overflow:hidden;}
+.profile-area{background:var(--purple-light);border-radius:var(--r-xl);padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.profile-photo-wrap{position:relative;cursor:pointer;}
+.profile-photo{width:120px;height:120px;border-radius:50%;background:var(--white);border:4px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden;}
+.profile-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.profile-cam{position:absolute;bottom:4px;right:4px;width:28px;height:28px;border-radius:50%;background:var(--purple);border:2px solid var(--white);display:flex;align-items:center;justify-content:center;}
+.profile-cam i{font-size:13px;color:#fff;}
+.profile-edit-row{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;}
+.profile-field{font-family:'Pretendard',sans-serif;background:transparent;border:none;outline:none;text-align:center;padding:0;}
+.profile-field.name-field{font-size:16px;font-weight:800;color:var(--purple-dark);width:100px;}
+.profile-field.grade-field{font-size:11px;color:var(--purple);opacity:.8;width:110px;}
+.profile-field:focus{background:rgba(107,78,255,.1);border-radius:4px;padding:1px 4px;}
+.pencil-btn{background:none;border:none;cursor:pointer;font-size:14px;line-height:1;padding:0;opacity:.65;}
+.profile-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.p-badge{font-size:11px;font-weight:600;padding:4px 11px;border-radius:var(--r-pill);background:#fff;color:var(--purple);border:1px solid var(--purple-mid);}
+.streak-badge{font-size:11px;font-weight:600;padding:4px 11px;border-radius:var(--r-pill);background:#fff;color:var(--gray-400);border:1px solid var(--gray-200);}
+.streak-badge.active{color:var(--purple);border-color:var(--purple-mid);}
+.start-btn{width:100%;border:none;border-radius:var(--r-pill);padding:12px 0;font-size:14px;font-weight:700;cursor:pointer;font-family:'Pretendard',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;}
+.start-btn.ready{background:var(--purple);color:#fff;}
+.start-btn.done{background:var(--gray-100);color:var(--gray-400);cursor:not-allowed;opacity:.7;}
+
+/* COMMON */
+#file-input{display:none;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex-shrink:0;}
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-100);padding:14px;display:flex;flex-direction:column;overflow:hidden;}
+.mh-card{background:var(--gray-50);border-radius:var(--r-lg);padding:12px 14px;}
+.mh-label{font-size:11px;color:var(--gray-600);margin-bottom:4px;}
+.mh-val{font-size:18px;font-weight:800;color:var(--gray-900);}
+.mh-val.purple{color:var(--purple);}
+.mh-val.red{color:var(--minus);}
+.section-title{font-size:14px;font-weight:700;color:var(--gray-900);flex-shrink:0;}
+.section-row{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.balance-banner{background:var(--purple-light);border-radius:var(--r-xl);padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;}
+.bal-badge{display:inline-flex;background:var(--purple);color:#fff;font-size:11px;font-weight:700;padding:4px 11px;border-radius:var(--r-pill);margin-bottom:6px;}
+.bal-amount{font-size:32px;font-weight:800;color:var(--purple);line-height:1.1;}
+.bal-sub{font-size:12px;color:var(--purple);opacity:.65;margin-top:4px;}
+.bal-right{text-align:right;}
+.bal-right-label{font-size:11px;color:var(--purple);opacity:.65;margin-bottom:4px;}
+.bal-right-amount{font-size:20px;font-weight:800;color:var(--purple);}
+.bal-right-name{font-size:11px;color:var(--purple);opacity:.65;margin-top:3px;}
+.summary-card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-100);padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s;}
+.summary-card:hover{border-color:var(--purple);}
+.summary-card-header{display:flex;align-items:center;justify-content:space-between;}
+.summary-card-title{font-size:14px;font-weight:700;color:var(--gray-900);}
+.summary-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);}
+.badge-purple{background:var(--purple-light);color:var(--purple);}
+.badge-gray{background:var(--gray-100);color:var(--gray-600);}
+.prog-track{background:var(--gray-100);border-radius:var(--r-pill);height:6px;flex-shrink:0;}
+.prog-fill{height:6px;border-radius:var(--r-pill);background:var(--purple);transition:width .3s;}
+.prog-meta{display:flex;justify-content:space-between;}
+.prog-meta span{font-size:11px;color:var(--gray-400);}
+.go-detail{font-size:11px;color:var(--purple);font-weight:600;display:flex;align-items:center;gap:2px;}
+.mini-todo-item{display:flex;align-items:center;gap:6px;}
+.mini-dot{width:6px;height:6px;border-radius:50%;background:var(--purple-mid);flex-shrink:0;}
+.mini-spend-row{display:flex;justify-content:space-between;font-size:12px;}
+.mini-spend-label{color:var(--gray-600);}
+.mini-spend-val{font-weight:700;color:var(--minus);}
+
+/* MONEY LIST */
+.list-wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;}
+.money-item-wrap{position:relative;overflow:hidden;flex-shrink:0;border-bottom:1px solid var(--gray-100);background:var(--white);}
+.money-item-wrap:last-child{border-bottom:none;}
+.trash-reveal{position:absolute;right:0;top:0;bottom:0;width:48px;background:var(--minus);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:0;}
+.money-row{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 0;background:var(--white);transform:translateX(0);transition:transform .25s cubic-bezier(.25,.46,.45,.94);cursor:grab;-webkit-user-select:none;user-select:none;}
+.money-row.open{transform:translateX(-48px);}
+.icon-box{width:32px;height:32px;border-radius:var(--r-sm);background:var(--purple-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.icon-box i{font-size:15px;color:var(--purple);}
+.icon-box.gray{background:var(--gray-100);}
+.icon-box.gray i{color:var(--gray-600);}
+.icon-box.dark{background:var(--purple);}
+.icon-box.dark i{color:#fff;}
+.money-center{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden;}
+.money-texts{display:flex;flex-direction:column;gap:2px;min-width:0;flex-shrink:1;}
+.inline-name{font-size:13px;font-weight:500;color:var(--gray-900);background:transparent;border:none;outline:none;font-family:'Pretendard',sans-serif;width:100%;word-break:break-all;cursor:text;padding:0;}
+.inline-name:focus{background:var(--purple-light);border-radius:4px;padding:1px 4px;}
+.money-sub{font-size:11px;color:var(--gray-400);}
+.money-cat{font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--r-pill);background:var(--purple-light);color:var(--purple);flex-shrink:0;white-space:nowrap;}
+.money-cat.gray{background:var(--gray-100);color:var(--gray-600);}
+.money-amount-wrap{flex-shrink:0;}
+.inline-amount{font-size:13px;font-weight:700;background:transparent;border:none;outline:none;font-family:'Pretendard',sans-serif;text-align:right;cursor:text;width:76px;}
+.inline-amount.minus{color:var(--minus);}
+.inline-amount.plus{color:var(--purple);}
+.inline-amount:focus{background:var(--purple-light);border-radius:4px;color:var(--gray-900);}
+
+/* BUTTONS */
+.btn-dark{background:var(--purple);color:#fff;border:none;border-radius:var(--r-pill);padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Pretendard',sans-serif;flex-shrink:0;}
+.btn-outline{background:transparent;color:var(--purple);border:1.5px solid var(--purple-mid);border-radius:var(--r-pill);padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Pretendard',sans-serif;flex-shrink:0;}
+.btn-row{display:flex;gap:10px;flex-shrink:0;}
+.btn-row .btn-dark,.btn-row .btn-outline{flex:1;}
+
+/* TODO */
+.todo-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100);flex-shrink:0;}
+.todo-row:last-child{border-bottom:none;}
+.check-circle{width:22px;height:22px;border-radius:50%;flex-shrink:0;border:1.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;}
+.check-circle.done{background:var(--purple);border-color:var(--purple);}
+.check-circle.done i{font-size:12px;color:#fff;}
+.todo-texts{flex:1;min-width:0;}
+.todo-title{font-size:13px;font-weight:500;color:var(--gray-900);}
+.todo-title.done{color:var(--gray-400);text-decoration:line-through;}
+.todo-cat-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--r-pill);background:var(--purple-light);color:var(--purple);flex-shrink:0;}
+.todo-cat-tag.blue{background:#D6ECFF;color:#1a5f9a;}
+.todo-cat-tag.orange{background:#FFF0E0;color:#b85c00;}
+.date-strip{display:flex;gap:6px;flex-shrink:0;}
+.date-chip{min-width:46px;padding:6px 4px;border-radius:var(--r-md);background:var(--gray-100);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;flex-shrink:0;}
+.date-chip.active{background:var(--purple);}
+.date-chip.next-month{background:var(--gray-50);border:1px solid var(--gray-200);}
+.date-chip .month-label{font-size:8px;font-weight:600;color:var(--purple);opacity:.7;height:10px;line-height:10px;}
+.date-chip.active .month-label{color:rgba(255,255,255,.8);}
+.date-chip .day{font-size:10px;font-weight:500;color:var(--gray-400);}
+.date-chip .date-num{font-size:15px;font-weight:700;color:var(--gray-900);line-height:1.2;}
+.date-chip.active .day,.date-chip.active .date-num{color:#fff;}
+.date-chip.next-month .date-num{color:var(--gray-600);}
+.date-chip .dot{width:4px;height:4px;border-radius:50%;background:var(--purple-mid);}
+.date-chip.active .dot{background:rgba(255,255,255,.8);}
+.seg-bar{display:flex;gap:6px;flex-shrink:0;}
+.seg-btn{font-size:12px;font-weight:600;padding:5px 12px;border-radius:var(--r-pill);background:var(--gray-100);color:var(--gray-600);border:none;cursor:pointer;font-family:'Pretendard',sans-serif;}
+.seg-btn.on{background:var(--purple);color:#fff;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--r-xl);padding:24px;width:320px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 40px rgba(0,0,0,.2);}
+.modal-title{font-size:16px;font-weight:800;color:var(--gray-900);}
+.modal-field{display:flex;flex-direction:column;gap:5px;}
+.modal-label{font-size:12px;font-weight:600;color:var(--gray-600);}
+.modal-input{border:1.5px solid var(--gray-200);border-radius:var(--r-md);padding:10px 13px;font-size:14px;font-family:'Pretendard',sans-serif;outline:none;color:var(--gray-900);}
+.modal-input:focus{border-color:var(--purple);}
+.modal-btn-row{display:flex;gap:10px;margin-top:4px;}
+.modal-cancel{background:transparent;color:var(--gray-400);border:1.5px solid var(--gray-200);border-radius:var(--r-pill);padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;flex:1;font-family:'Pretendard',sans-serif;}
+.modal-btn-row .btn-dark{flex:1;}
+.chart-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.chart-row:last-child{margin-bottom:0;}
+.chart-label{font-size:12px;color:var(--gray-600);width:44px;flex-shrink:0;}
+.chart-bar-wrap{flex:1;background:var(--gray-100);border-radius:var(--r-pill);height:9px;}
+.chart-bar{height:9px;border-radius:var(--r-pill);background:var(--purple);transition:width .4s;}
+.chart-bar.light{background:var(--purple-mid);}
+.chart-val{font-size:12px;font-weight:700;color:var(--gray-900);width:56px;text-align:right;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <input type="file" id="file-input" accept="image/*">
+
+  <!-- 모달들 -->
+  <div class="modal-overlay" id="modal-expense"><div class="modal"><div class="modal-title">지출 추가</div><div class="modal-field"><div class="modal-label">내용</div><input class="modal-input" id="expense-name" placeholder="예) 아이스크림"></div><div class="modal-field"><div class="modal-label">금액 (원)</div><input class="modal-input" id="expense-amount" type="number" inputmode="numeric"></div><div class="modal-field"><div class="modal-label">카테고리</div><select class="modal-input" id="expense-cat"><option>간식</option><option>학교</option><option>교통</option><option>기타</option></select></div><div class="modal-btn-row"><button class="modal-cancel" onclick="closeModal('modal-expense')">취소</button><button class="btn-dark" onclick="addExpense()">추가</button></div></div></div>
+  <div class="modal-overlay" id="modal-income"><div class="modal"><div class="modal-title">수입 추가</div><div class="modal-field"><div class="modal-label">내용</div><input class="modal-input" id="income-name" placeholder="예) 용돈 받음"></div><div class="modal-field"><div class="modal-label">금액 (원)</div><input class="modal-input" id="income-amount" type="number" inputmode="numeric"></div><div class="modal-btn-row"><button class="modal-cancel" onclick="closeModal('modal-income')">취소</button><button class="btn-dark" onclick="addIncome()">추가</button></div></div></div>
+  <div class="modal-overlay" id="modal-todo"><div class="modal"><div class="modal-title">할일 추가</div><div class="modal-field"><div class="modal-label">할일 내용</div><input class="modal-input" id="todo-name"></div><div class="modal-field"><div class="modal-label">카테고리</div><select class="modal-input" id="todo-cat"><option value="공부">공부</option><option value="집안일">집안일</option><option value="운동">운동</option><option value="기타">기타</option></select></div><div class="modal-btn-row"><button class="modal-cancel" onclick="closeModal('modal-todo')">취소</button><button class="btn-dark" onclick="addTodo()">추가</button></div></div></div>
+  <div class="modal-overlay" id="modal-goal"><div class="modal"><div class="modal-title">저축 목표 수정</div><div class="modal-field"><div class="modal-label">목표 이름</div><input class="modal-input" id="goal-name-input"></div><div class="modal-field"><div class="modal-label">목표 금액 (원)</div><input class="modal-input" id="goal-target-input" type="number" inputmode="numeric"></div><div class="modal-field"><div class="modal-label">현재 모은 금액 (원)</div><input class="modal-input" id="goal-saved-input" type="number" inputmode="numeric"></div><div class="modal-field"><div class="modal-label">이모지</div><input class="modal-input" id="goal-emoji-input" maxlength="2"></div><div class="modal-btn-row"><button class="modal-cancel" onclick="closeModal('modal-goal')">취소</button><button class="btn-dark" onclick="saveGoal()">저장</button></div></div></div>
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div class="nav-logo">✅ 오늘투두</div>
+    <div class="nav-right">
+      <div class="nav-name-chip" id="nav-name-display">지수</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="col-main">
+      <div class="tabbar">
+        <button class="tab-btn active" onclick="switchTab('home',0)">홈</button>
+        <button class="tab-btn" onclick="switchTab('money',1)">용돈</button>
+        <button class="tab-btn" onclick="switchTab('todo',2)">할일</button>
+      </div>
+      <div class="tab-area">
+
+        <!-- 홈 -->
+        <div class="tab-content active" id="tab-home">
+          <div class="balance-banner">
+            <div><div class="bal-badge">이번 달 남은 용돈</div><div class="bal-amount" id="home-balance">₩0</div><div class="bal-sub">이번 달 총 수입 기준</div></div>
+            <div class="bal-right"><div class="bal-right-label">목표까지</div><div class="bal-right-amount" id="home-goal-remain">-</div><div class="bal-right-name" id="home-goal-name">-</div></div>
+          </div>
+          <div class="row2">
+            <div class="summary-card" onclick="switchTab('todo',2)">
+              <div class="summary-card-header"><div class="summary-card-title">오늘 할 일</div><span class="summary-badge badge-purple" id="home-todo-badge">0/0 완료</span></div>
+              <div class="prog-track"><div class="prog-fill" id="home-todo-prog" style="width:0%;"></div></div>
+              <div class="prog-meta"><span id="home-todo-pct">0% 완료</span><span id="home-todo-remain">0개 남음</span></div>
+              <div id="home-todo-list" style="display:flex;flex-direction:column;gap:4px;margin-top:6px;flex:1;justify-content:flex-end;"></div>
+              <span class="go-detail" style="align-self:flex-end;margin-top:6px;">자세히 →</span>
+            </div>
+            <div class="summary-card" onclick="switchTab('money',1)">
+              <div class="summary-card-header"><div class="summary-card-title">오늘 지출</div><span class="summary-badge badge-gray">오늘</span></div>
+              <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;flex:1;" id="home-expense-list"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--gray-100);">
+                <div><div style="font-size:20px;font-weight:800;color:var(--minus);" id="home-today-total">-₩0</div><div style="font-size:11px;color:var(--gray-400);" id="home-today-count">0건</div></div>
+                <span class="go-detail">자세히 →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 용돈 -->
+        <div class="tab-content" id="tab-money">
+          <div class="row3">
+            <div class="mh-card"><div class="mh-label">이번 달 잔액</div><div class="mh-val purple" id="money-balance">₩0</div></div>
+            <div class="mh-card"><div class="mh-label">이번 달 지출</div><div class="mh-val red" id="money-expense">-₩0</div></div>
+            <div class="mh-card"><div class="mh-label">이번 달 수입</div><div class="mh-val" id="money-income">₩0</div></div>
+          </div>
+          <div class="row2">
+            <div class="card">
+              <div class="section-title" style="margin-bottom:10px;">카테고리별 지출</div>
+              <div id="cat-chart" style="display:flex;flex-direction:column;justify-content:space-around;flex:1;"></div>
+            </div>
+            <div class="card">
+              <div class="section-row" style="margin-bottom:6px;">
+                <div class="section-title">전체 내역</div>
+                <div class="seg-bar">
+                  <button class="seg-btn on" onclick="filterMoney('all',this)">전체</button>
+                  <button class="seg-btn" onclick="filterMoney('income',this)">수입</button>
+                  <button class="seg-btn" onclick="filterMoney('expense',this)">지출</button>
+                </div>
+              </div>
+              <div style="font-size:10px;color:var(--gray-400);margin-bottom:6px;flex-shrink:0;">← 드래그하면 삭제 · 이름/금액 클릭 수정</div>
+              <div class="list-wrap" id="money-list"></div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button class="btn-dark" onclick="openModal('modal-expense')"><i class="ti ti-minus"></i> 지출</button>
+                <button class="btn-outline" onclick="openModal('modal-income')"><i class="ti ti-plus"></i> 수입</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 할일 -->
+        <div class="tab-content" id="tab-todo">
+          <div class="row3">
+            <div class="mh-card"><div class="mh-label">오늘 완료</div><div class="mh-val purple" id="todo-stat-done">0/0</div></div>
+            <div class="mh-card"><div class="mh-label">이번 주 완료율</div><div class="mh-val">-</div></div>
+            <div class="mh-card"><div class="mh-label">남은 할일</div><div class="mh-val" id="todo-stat-remain">0개</div></div>
+          </div>
+          <div class="date-strip" id="date-strip"></div>
+          <div class="seg-bar">
+            <button class="seg-btn on" onclick="filterTodo('all',this)">전체</button>
+            <button class="seg-btn" onclick="filterTodo('공부',this)">공부</button>
+            <button class="seg-btn" onclick="filterTodo('집안일',this)">집안일</button>
+            <button class="seg-btn" onclick="filterTodo('운동',this)">운동</button>
+            <button class="seg-btn" onclick="filterTodo('기타',this)">기타</button>
+          </div>
+          <div class="card" style="flex:1;min-height:0;"><div class="list-wrap" id="todo-list"></div></div>
+          <button class="btn-dark" style="align-self:flex-start;" onclick="openModal('modal-todo')"><i class="ti ti-plus"></i> 할일 추가</button>
+        </div>
+
+      </div>
+      <div class="goal-bar">
+        <div class="goal-mini">
+          <div class="goal-mini-left">
+            <div class="goal-mini-emoji" id="goal-emoji">🚲</div>
+            <div class="goal-mini-texts">
+              <div class="goal-mini-name" id="goal-title-el">자전거 사기</div>
+              <div class="goal-mini-track-wrap"><div class="goal-mini-track"><div class="goal-mini-fill" id="goal-fill-el" style="width:43%;"></div></div></div>
+            </div>
+          </div>
+          <div class="goal-mini-right">
+            <div class="goal-mini-pct" id="goal-pct-el">43%</div>
+            <div class="goal-mini-sub" id="goal-sub-el">₩43,500 / ₩100,000</div>
+          </div>
+          <button class="goal-edit-btn" onclick="openGoalModal()">수정</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측 패널 -->
+    <div class="col-right">
+      <div class="profile-area">
+        <div class="profile-photo-wrap" onclick="document.getElementById('file-input').click()">
+          <div class="profile-photo" id="profile-photo-el">🐱</div>
+          <div class="profile-cam"><i class="ti ti-camera"></i></div>
+        </div>
+        <div class="profile-edit-row">
+          <input class="profile-field name-field" id="profile-name-input" value="김지수" maxlength="10" onchange="savePref()">
+          <button class="pencil-btn" onclick="document.getElementById('profile-name-input').focus()">✏️</button>
+        </div>
+        <div class="profile-edit-row">
+          <input class="profile-field grade-field" id="profile-grade-input" value="초등학교 6학년" maxlength="20" onchange="savePref()">
+          <button class="pencil-btn" onclick="document.getElementById('profile-grade-input').focus()">✏️</button>
+        </div>
+        <div class="profile-badges">
+          <span class="p-badge">절약왕 🏆</span>
+          <span class="streak-badge" id="streak-badge">연속 0일 🔥</span>
+        </div>
+      </div>
+      <button class="start-btn ready" id="start-btn" onclick="startStreak()">오늘부터 시작</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── localStorage 키 ──
+const KEYS = {
+  money: 'ot_money',
+  todo:  'ot_todo',
+  goal:  'ot_goal',
+  pref:  'ot_pref',
+  streak:'ot_streak',
+  photo: 'ot_photo',
+};
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch{return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+// ── 초기 데이터 ──
+let moneyData = load(KEYS.money, [
+  {id:1,type:'expense',name:'아이스크림',amount:1500,cat:'간식',today:true},
+  {id:2,type:'income', name:'이번 달 용돈',amount:30000,cat:'수입',today:false},
+]);
+let todoData = load(KEYS.todo, [
+  {id:1,text:'수학 문제집 30분',cat:'공부',done:false},
+  {id:2,text:'방 청소하기',cat:'집안일',done:false},
+]);
+let goalData = load(KEYS.goal, {emoji:'🚲',name:'자전거 사기',target:100000,saved:43500});
+let pref     = load(KEYS.pref, {name:'김지수',grade:'초등학교 6학년'});
+let streak   = load(KEYS.streak, {startDate:null, active:false});
+
+let moneyFilter='all', todoFilter='all', nextMId=100, nextTId=100;
+const catIcon={간식:'ti-ice-cream',학교:'ti-book',교통:'ti-bus',수입:'ti-coin',기타:'ti-dots'};
+const catCls ={간식:'',학교:'gray',교통:'gray',수입:'dark',기타:''};
+const tagCls ={공부:'',집안일:'blue',운동:'',기타:'orange'};
+const fmt=n=>n.toLocaleString('ko-KR');
+
+// ── 프리퍼런스 로드 ──
+function loadPref(){
+  document.getElementById('profile-name-input').value = pref.name;
+  document.getElementById('profile-grade-input').value = pref.grade;
+  document.getElementById('nav-name-display').textContent = pref.name.substring(0,2);
+}
+function savePref(){
+  pref.name  = document.getElementById('profile-name-input').value;
+  pref.grade = document.getElementById('profile-grade-input').value;
+  document.getElementById('nav-name-display').textContent = pref.name.substring(0,2);
+  save(KEYS.pref, pref);
+}
+
+// ── 프로필 사진 ──
+const savedPhoto = localStorage.getItem(KEYS.photo);
+if(savedPhoto){ document.getElementById('profile-photo-el').innerHTML=`<img src="${savedPhoto}" alt="프">`; }
+document.getElementById('file-input').addEventListener('change',function(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    document.getElementById('profile-photo-el').innerHTML=`<img src="${ev.target.result}" alt="프">`;
+    try{localStorage.setItem(KEYS.photo,ev.target.result);}catch{}
+  };
+  r.readAsDataURL(f);
+});
+
+// ── 스트릭 ──
+function getTodayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function daysDiff(fromStr){
+  const from=new Date(fromStr+'T00:00:00');
+  const now=new Date();
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.floor((today-from)/(1000*60*60*24));
+}
+function startStreak(){
+  const btn=document.getElementById('start-btn');
+  if(!btn.classList.contains('ready'))return;
+  streak={startDate:getTodayStr(),active:true};
+  save(KEYS.streak,streak);
+  btn.classList.remove('ready');btn.classList.add('done');
+  updateStreakBadge();
+}
+function updateStreakBadge(){
+  const badge=document.getElementById('streak-badge');
+  const btn=document.getElementById('start-btn');
+  if(!streak.active||!streak.startDate){
+    badge.className='streak-badge';badge.textContent='연속 0일 🔥';
+    btn.className='start-btn ready';return;
+  }
+  const days=daysDiff(streak.startDate)+1;
+  badge.className='streak-badge active';badge.textContent=`연속 ${days}일 🔥`;
+  btn.className='start-btn done';btn.textContent='오늘부터 시작';
+}
+
+// ── 날짜 스트립 생성 (오늘 기준 11일) ──
+function buildDateStrip(){
+  const strip=document.getElementById('date-strip');
+  strip.innerHTML='';
+  const today=new Date();
+  const days=['일','월','화','수','목','금','토'];
+  for(let i=0;i<11;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i);
+    const chip=document.createElement('div');
+    chip.className='date-chip'+(i===0?' active':'')+(d.getMonth()!==today.getMonth()?' next-month':'');
+    const ml=document.createElement('div');ml.className='month-label';
+    ml.textContent=(i===0||d.getDate()===1)?`${d.getMonth()+1}월`:'';
+    const dy=document.createElement('span');dy.className='day';dy.textContent=days[d.getDay()];
+    const dn=document.createElement('span');dn.className='date-num';dn.textContent=d.getDate();
+    chip.appendChild(ml);chip.appendChild(dy);chip.appendChild(dn);
+    if(i===0){const dot=document.createElement('div');dot.className='dot';chip.appendChild(dot);}
+    chip.addEventListener('click',function(){
+      document.querySelectorAll('.date-chip').forEach(x=>x.classList.remove('active'));
+      this.classList.add('active');
+    });
+    strip.appendChild(chip);
+  }
+}
+
+// ── 탭 / 모달 ──
+function switchTab(n,i){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[i].classList.add('active');
+  closeAll();
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openGoalModal(){
+  document.getElementById('goal-name-input').value=goalData.name;
+  document.getElementById('goal-target-input').value=goalData.target;
+  document.getElementById('goal-saved-input').value=goalData.saved;
+  document.getElementById('goal-emoji-input').value=goalData.emoji;
+  openModal('modal-goal');
+}
+function saveGoal(){
+  goalData.name=document.getElementById('goal-name-input').value||goalData.name;
+  goalData.target=parseInt(document.getElementById('goal-target-input').value)||goalData.target;
+  goalData.saved=parseInt(document.getElementById('goal-saved-input').value)||goalData.saved;
+  goalData.emoji=document.getElementById('goal-emoji-input').value||goalData.emoji;
+  save(KEYS.goal,goalData);closeModal('modal-goal');renderGoal();
+}
+function renderGoal(){
+  const pct=Math.min(100,Math.round(goalData.saved/goalData.target*100));
+  const remain=Math.max(0,goalData.target-goalData.saved);
+  document.getElementById('goal-emoji').textContent=goalData.emoji;
+  document.getElementById('goal-title-el').textContent=goalData.name;
+  document.getElementById('goal-fill-el').style.width=pct+'%';
+  document.getElementById('goal-pct-el').textContent=pct+'%';
+  document.getElementById('goal-sub-el').textContent=`₩${fmt(goalData.saved)} / ₩${fmt(goalData.target)}`;
+  document.getElementById('home-goal-remain').textContent=`₩${fmt(remain)}`;
+  document.getElementById('home-goal-name').textContent=goalData.name;
+}
+
+// ── 용돈 ──
+function addExpense(){
+  const name=document.getElementById('expense-name').value.trim();
+  const amount=parseInt(document.getElementById('expense-amount').value);
+  const cat=document.getElementById('expense-cat').value;
+  if(!name||!amount)return;
+  moneyData.unshift({id:nextMId++,type:'expense',name,amount,cat,today:true});
+  save(KEYS.money,moneyData);
+  document.getElementById('expense-name').value='';document.getElementById('expense-amount').value='';
+  closeModal('modal-expense');renderAll();
+}
+function addIncome(){
+  const name=document.getElementById('income-name').value.trim();
+  const amount=parseInt(document.getElementById('income-amount').value);
+  if(!name||!amount)return;
+  moneyData.unshift({id:nextMId++,type:'income',name,amount,cat:'수입',today:true});
+  save(KEYS.money,moneyData);
+  document.getElementById('income-name').value='';document.getElementById('income-amount').value='';
+  closeModal('modal-income');renderAll();
+}
+function deleteItem(id){moneyData=moneyData.filter(d=>d.id!==id);save(KEYS.money,moneyData);renderAll();}
+function filterMoney(f,btn){moneyFilter=f;btn.closest('.seg-bar').querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderMoneyList();}
+function onNameChange(id,val){const item=moneyData.find(d=>d.id===id);if(item){item.name=val;save(KEYS.money,moneyData);}renderMoneyStats();renderHomeExpense();}
+function onAmountFocus(id,input){const item=moneyData.find(d=>d.id===id);if(item)input.value=item.amount;}
+function onAmountBlur(id,input){
+  const num=parseInt(input.value.replace(/[^0-9]/g,''));
+  const item=moneyData.find(d=>d.id===id);
+  if(!num||!item){if(item)input.value=`${item.type==='income'?'+':'-'}₩${fmt(item.amount)}`;return;}
+  item.amount=num;save(KEYS.money,moneyData);renderAll();
+}
+
+// ── 할일 ──
+function addTodo(){
+  const text=document.getElementById('todo-name').value.trim();
+  const cat=document.getElementById('todo-cat').value;
+  if(!text)return;
+  todoData.push({id:nextTId++,text,cat,done:false});
+  save(KEYS.todo,todoData);
+  document.getElementById('todo-name').value='';
+  closeModal('modal-todo');renderAll();
+}
+function toggleTodo(id){const t=todoData.find(t=>t.id===id);if(t){t.done=!t.done;save(KEYS.todo,todoData);renderAll();}}
+function filterTodo(f,btn){todoFilter=f;btn.closest('.seg-bar').querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTodoList();}
+
+// ── 슬라이드 삭제 ──
+function closeAll(){document.querySelectorAll('.money-row.open').forEach(r=>r.classList.remove('open'));}
+function attachSwipe(row,id){
+  let sx=null;const T=30;
+  row.addEventListener('mousedown',e=>{
+    if(e.target.tagName==='INPUT')return;sx=e.clientX;
+    const mm=ev=>{if(sx===null)return;const dx=sx-ev.clientX;if(dx>T){closeAll();row.classList.add('open');}else if(dx<-T){row.classList.remove('open');}};
+    const mu=()=>{sx=null;document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);};
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
+  });
+  row.addEventListener('touchstart',e=>{if(e.target.tagName==='INPUT')return;sx=e.touches[0].clientX;},{passive:true});
+  row.addEventListener('touchmove',e=>{if(sx===null)return;const dx=sx-e.touches[0].clientX;if(dx>T){closeAll();row.classList.add('open');}else if(dx<-T){row.classList.remove('open');}},{passive:true});
+}
+
+// ── 렌더 ──
+function renderMoneyList(){
+  const list=document.getElementById('money-list');
+  const filtered=moneyFilter==='all'?moneyData:moneyData.filter(d=>d.type===(moneyFilter==='income'?'income':'expense'));
+  list.innerHTML='';
+  filtered.forEach(d=>{
+    const wrap=document.createElement('div');wrap.className='money-item-wrap';
+    const trash=document.createElement('div');trash.className='trash-reveal';
+    trash.innerHTML=`<svg width="20" height="20" viewBox="0 0 18 18" fill="none"><rect x="1.5" y="4" width="15" height="1.5" rx=".75" fill="white"/><rect x="6.5" y="1.2" width="5" height="1.5" rx=".75" fill="white"/><path d="M3.5 6L4.5 15.5H13.5L14.5 6" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7.2" y1="8" x2="7.2" y2="13.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/><line x1="9" y1="8" x2="9" y2="13.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/><line x1="10.8" y1="8" x2="10.8" y2="13.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+    trash.addEventListener('mousedown',e=>e.stopPropagation());
+    trash.addEventListener('click',e=>{e.stopPropagation();deleteItem(d.id);});
+    trash.addEventListener('touchend',e=>{e.stopPropagation();e.preventDefault();deleteItem(d.id);});
+    const row=document.createElement('div');row.className='money-row';
+    row.innerHTML=`<div class="icon-box ${catCls[d.cat]||''}"><i class="ti ${catIcon[d.cat]||'ti-circle'}"></i></div><div class="money-center"><div class="money-texts"><input class="inline-name" value="${d.name.replace(/"/g,'&quot;')}" title="수정"><div class="money-sub">${d.today?'오늘':'이전'}</div></div><span class="money-cat ${d.type==='income'?'':'gray'}">${d.cat}</span></div><div class="money-amount-wrap"><input class="inline-amount ${d.type==='income'?'plus':'minus'}" value="${d.type==='income'?'+':'-'}₩${fmt(d.amount)}" title="수정"></div>`;
+    const ni=row.querySelector('.inline-name');
+    ni.addEventListener('change',()=>onNameChange(d.id,ni.value));ni.addEventListener('mousedown',e=>e.stopPropagation());ni.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+    const ai=row.querySelector('.inline-amount');
+    ai.addEventListener('focus',()=>onAmountFocus(d.id,ai));ai.addEventListener('blur',()=>onAmountBlur(d.id,ai));ai.addEventListener('mousedown',e=>e.stopPropagation());ai.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+    wrap.appendChild(trash);wrap.appendChild(row);list.appendChild(wrap);
+    attachSwipe(row,d.id);
+  });
+}
+function renderCatChart(){
+  const cats={};moneyData.filter(d=>d.type==='expense').forEach(d=>{cats[d.cat]=(cats[d.cat]||0)+d.amount;});
+  const total=Object.values(cats).reduce((a,b)=>a+b,0)||1;
+  document.getElementById('cat-chart').innerHTML=Object.entries(cats).map(([cat,amt],i)=>`<div class="chart-row"><div class="chart-label">${cat}</div><div class="chart-bar-wrap"><div class="chart-bar ${i>0?'light':''}" style="width:${Math.round(amt/total*100)}%;"></div></div><div class="chart-val">₩${fmt(amt)}</div></div>`).join('')||'<div style="font-size:12px;color:var(--gray-400);text-align:center;padding:20px 0;">지출 내역이 없어요</div>';
+}
+function renderMoneyStats(){
+  const inc=moneyData.filter(d=>d.type==='income').reduce((a,b)=>a+b.amount,0);
+  const exp=moneyData.filter(d=>d.type==='expense').reduce((a,b)=>a+b.amount,0);
+  const bal=inc-exp;
+  document.getElementById('money-balance').textContent=`₩${fmt(bal)}`;
+  document.getElementById('money-expense').textContent=`-₩${fmt(exp)}`;
+  document.getElementById('money-income').textContent=`₩${fmt(inc)}`;
+  document.getElementById('home-balance').textContent=`₩${fmt(bal)}`;
+}
+function renderTodoStats(){
+  const done=todoData.filter(t=>t.done).length,total=todoData.length,remain=total-done;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('todo-stat-done').textContent=`${done}/${total}`;
+  document.getElementById('todo-stat-remain').textContent=`${remain}개`;
+  document.getElementById('home-todo-badge').textContent=`${done}/${total} 완료`;
+  document.getElementById('home-todo-prog').style.width=pct+'%';
+  document.getElementById('home-todo-pct').textContent=pct+'% 완료';
+  document.getElementById('home-todo-remain').textContent=remain+'개 남음';
+  const pending=todoData.filter(t=>!t.done).slice(0,3);
+  document.getElementById('home-todo-list').innerHTML=
+    pending.map(t=>`<div class="mini-todo-item"><div class="mini-dot"></div><span style="color:var(--gray-600);font-size:12px;">${t.text}</span></div>`).join('')
+    ||'<div style="font-size:12px;color:var(--purple);font-weight:600;">✅ 모두 완료!</div>';
+}
+function renderHomeExpense(){
+  const tod=moneyData.filter(d=>d.type==='expense'&&d.today);
+  const total=tod.reduce((a,b)=>a+b.amount,0);
+  document.getElementById('home-expense-list').innerHTML=
+    tod.slice(0,3).map(d=>`<div class="mini-spend-row"><span class="mini-spend-label">${d.name}</span><span class="mini-spend-val">-₩${fmt(d.amount)}</span></div>`).join('')
+    ||'<div style="font-size:12px;color:var(--gray-400);">오늘 지출 없음</div>';
+  document.getElementById('home-today-total').textContent=`-₩${fmt(total)}`;
+  document.getElementById('home-today-count').textContent=tod.length+'건';
+}
+function renderTodoList(){
+  const filtered=todoFilter==='all'?todoData:todoData.filter(t=>t.cat===todoFilter);
+  document.getElementById('todo-list').innerHTML=filtered.map(t=>`
+    <div class="todo-row">
+      <div class="check-circle ${t.done?'done':''}" onclick="toggleTodo(${t.id})">${t.done?'<i class="ti ti-check"></i>':''}</div>
+      <div class="todo-texts"><div class="todo-title ${t.done?'done':''}">${t.text}</div></div>
+      <span class="todo-cat-tag ${tagCls[t.cat]||''}">${t.cat}</span>
+    </div>`).join('')||'<div style="padding:20px 0;text-align:center;font-size:13px;color:var(--gray-400);">할일이 없어요 🎉</div>';
+}
+function renderAll(){
+  renderMoneyStats();renderMoneyList();renderCatChart();
+  renderTodoStats();renderTodoList();renderHomeExpense();renderGoal();
+}
+
+// 다른 곳 터치 시 스와이프 닫기
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.money-row')&&!e.target.closest('.trash-reveal'))closeAll();});
+document.addEventListener('touchstart',e=>{if(!e.target.closest('.money-row')&&!e.target.closest('.trash-reveal'))closeAll();},{passive:true});
+
+// ── 초기화 ──
+loadPref();
+buildDateStrip();
+updateStreakBadge();
+renderAll();
+
+// Service Worker 등록
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
